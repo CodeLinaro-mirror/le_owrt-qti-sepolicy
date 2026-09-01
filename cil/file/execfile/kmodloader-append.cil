@@ -55,7 +55,9 @@
 
   ;; Search tracefs directories
   (allow subj .trace.fs search_dir)
+
+  (allow .kmodloader.subj .start_audio_le.subj (fd (use)))
+  (allow .kmodloader.subj .start_audio_le.subj
+         (fifo_file (read write ioctl)))
 )
-
-
 

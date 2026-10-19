@@ -22,5 +22,16 @@
        (allow fs self (filesystem (associate)))
 
        (optional tracefsseclabelfs_opt_sandbox
-                 (call .fs.sandboxexception.obj_type (fs))))
+                 (call .fs.sandboxexception.obj_type (fs)))
+
+       ;addressing the denials for tracefs mounting on /sys/kernel/traceing for QLI2.1
+       (optional rcboot_mount_tracefs_opt
+                 (booleanif user_debug
+                     (true
+                         (allow .rcboot.subj fs (filesystem (mount))))))
+
+       (optional leprop_scripts_external_mount_tracefs_opt
+                 (booleanif user_debug
+                     (true
+                         (allow .leprop_scripts_external.subj fs (filesystem (mount)))))))
 

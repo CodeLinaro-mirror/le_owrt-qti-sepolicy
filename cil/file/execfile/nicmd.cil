@@ -86,4 +86,8 @@
     (call .devices.read_sysfile_files (subj))
 
     (dontaudit subj invalid (file (read)))
+
+    (booleanif user_debug
+        (true
+            (allow subj .module.sysfile (dir (search)))))
 )

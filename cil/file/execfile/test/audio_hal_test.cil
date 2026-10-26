@@ -13,6 +13,24 @@
     (call .hal_play_test.obj_type_transition_execfile (unconfined.subj_typeattr))
     (call .hal_voice_test.obj_type_transition_execfile (unconfined.subj_typeattr)))
 
+;; Label binderfs mounted on /dev/binderfs (binder, hwbinder, vndbinder
+;; device nodes) so that it is not left as invalid/unlabeled
+(block binder
+
+       ;;
+       ;; Contexts
+       ;;
+
+       (genfscon
+        "binder"
+        "/"
+        fs_context)
+
+       ;;
+       ;; Policy
+       ;;
+
+       (blockinherit .fs.noseclabel.obj_template))
 
 (block hal_rec_test
     ;;
@@ -142,8 +160,10 @@
     ;;read/open/search debug fs dir
     (allow subj debug.fs (dir (read open search)))
 
-    (allow subj .invalid (dir (search)))
-    (allow subj .invalid (chr_file (ioctl read write open map)))
+    ;; search binderfs dir, read/write/map binder device nodes
+    (call .binder.search_fs_dirs (subj))
+    (call .binder.readwrite_fs_chr_files (subj))
+    (call .binder.mapexecute_fs_chr_files (subj))
     (allow subj  .sys.subj (binder (call transfer)))
 
 )
@@ -285,8 +305,10 @@
     (call .mnt.read_miscfile_files(subj))
     (allow subj mnt.miscfile (file (open)))
 
-    (allow subj .invalid (dir (search)))
-    (allow subj .invalid (chr_file (ioctl read write open map)))
+    ;; search binderfs dir, read/write/map binder device nodes
+    (call .binder.search_fs_dirs (subj))
+    (call .binder.readwrite_fs_chr_files (subj))
+    (call .binder.mapexecute_fs_chr_files (subj))
     (allow subj  .sys.subj (binder (call transfer)))
 
     ;;open pmsg_dev.nodedev
@@ -418,6 +440,10 @@
     (call .mnt.search_miscfile_dirs(subj))
     (call .mnt.read_miscfile_files(subj))
 
+    ;; search binderfs dir, read/write/map binder device nodes
+    (call .binder.search_fs_dirs (subj))
+    (call .binder.readwrite_fs_chr_files (subj))
+    (call .binder.mapexecute_fs_chr_files (subj))
     (allow subj  .sys.subj (binder (call transfer)))
 
     ;;open pmsg_dev.nodedev

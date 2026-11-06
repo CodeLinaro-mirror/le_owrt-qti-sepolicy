@@ -1,5 +1,5 @@
-;;Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
-;;SPDX-License-Identifier: BSD-3-Clause-Clear.
+;; copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+;; SPDX-License-Identifier: BSD-3-Clause-Clear
 
 (in .rcsysctl
 
@@ -7,6 +7,10 @@
 
        ;; policy
 
-       (blockinherit .agent.base_template))
+       (blockinherit .agent.base_template)
          (allow subj self (capability (dac_read_search net_admin)))
+         (booleanif user_debug
+           (true
+                (allow subj .devices.sysfile (dir (search)))
+                (allow subj .devices.sysfile (file (read open getattr))))))
 )

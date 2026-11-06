@@ -1,0 +1,104 @@
+;; Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+;; SPDX-License-Identifier: BSD-3-Clause-Clear
+
+(in .sys
+    (call .start_audio_le.subj_type_transition (subj)))
+
+(in .file
+    (call .start_audio_le.obj_type_transition_execfile
+          (unconfined.subj_typeattr)))
+
+(block boot_adsp
+
+    ;;
+    ;; Contexts
+    ;;
+
+    (genfscon "sysfs" "/kernel/boot_adsp" sysfile_file_context)
+    (genfscon "sysfs" "/kernel/boot_adsp/boot" sysfile_file_context)
+
+    (blockinherit .sysfile.module.obj_template))
+
+(in .sysfile
+
+    (block boot_adsp
+
+        ;;
+        ;; Policy
+        ;;
+
+        (blockinherit .file.obj_all_macro_template)
+
+        ;;
+        ;; Templates
+        ;;
+
+        (block obj_base_template
+
+            ;;
+            ;; Policy
+            ;;
+
+            (blockabstract obj_base_template)
+            (blockinherit .sysfile.obj_base_template)
+            (call .sysfile.boot_adsp.obj_type (sysfile)))
+
+        (block obj_template
+
+            ;;
+            ;; Policy
+            ;;
+
+            (blockabstract obj_template)
+            (blockinherit .sysfile.boot_adsp.obj_base_template)
+            (blockinherit .sysfile.obj_macro_template))))
+
+(block start_audio_le
+
+    ;;
+    ;; Contexts
+    ;;
+
+    (filecon "/usr/bin/start_audio_le" file execfile_file_context)
+    ;; /usr/bin/start_audio_le loads modules from /lib/modules/audio/.
+    (filecon "/lib/modules/audio" dir .file.modulesfile_file_context)
+    (filecon "/lib/modules/audio/.*" any .file.modulesfile_file_context)
+
+    ;;
+    ;; Macros
+    ;;
+
+    (macro obj_type_transition_execfile ((type ARG1))
+        (call .file.execfile_obj_type_transition
+              (ARG1 execfile file "start_audio_le")))
+
+    ;;
+    ;; Policy
+    ;;
+
+    (blockinherit .agent.base_template)
+    (call .shell.execute_execfile_files (subj))
+    (call .kmsg.readwrite_nodedev_chr_files (subj))
+
+    ;; Load audio modules from /lib/modules/audio/.
+    (allow subj file.modulesfile (dir (search read open getattr)))
+    (allow subj file.modulesfile (file (read open getattr)))
+    (call .sys.loadkernelmodule.subj_type (subj))
+    (allow subj file.modulesfile (system (module_load)))
+    ;; start_audio_le invokes kmodloader to load audio modules.
+    (allow .start_audio_le.subj .kmodloader.execfile
+           (file (getattr execute read open map)))
+    (call .kmodloader.subj_type_transition (subj))
+
+    ;; Control ADSP boot through /sys/kernel/boot_adsp/boot.
+    (call .sys.search_fs_dirs (subj))
+    (call .fs.search_sysfile_dirs (subj))
+    (call .kernel.search_sysfile_dirs (subj))
+    (allow subj .boot_adsp.sysfile (dir (search write add_name)))
+    (allow subj .boot_adsp.sysfile (file (create open write getattr)))
+
+    (call .selinux.getattr_filesystems (subj))
+    (call .selinux.search_conffile_dirs (subj))
+    ;; The insmod path accesses /proc/filesystems during module loading.
+    (call .filesystems.read_procfile_files (subj))
+    (call .file.search_conffile_dirs (subj)))

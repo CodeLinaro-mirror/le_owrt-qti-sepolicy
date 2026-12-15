@@ -48,6 +48,9 @@
        (blockinherit .agent.base_template)
 
        (allow subj self (capability (fowner fsetid chown dac_override dac_read_search)))
+       (booleanif user_debug
+           (true
+               (allow subj self (capability (sys_admin)))))
        (call .shell.mapexecute_execfile_files (subj))
        (call .file.search_conffile_dirs (subj))
 
@@ -69,6 +72,9 @@
        (allow subj .version.procfile (file (open read)))
        (allow subj .tmp.fs (chr_file (getattr setattr)))
        (allow subj .kernel.sysfile (dir (search)))
+       (booleanif user_debug
+           (true
+               (allow subj .kernel.sysfile (dir (getattr mounton)))))
        (allow subj .config.fs (dir (search write add_name create getattr setattr)))
        (allow subj .sys.rootfile (dir (read open)))
        (allow subj .debug.fs (dir (search getattr)))
@@ -76,6 +82,9 @@
        (allow subj .class.sysfile (dir (search)))
        (allow subj .class.sysfile (lnk_file (read)))
        (allow subj .trace.fs (dir (search getattr write add_name create)))
+       (booleanif user_debug
+           (true
+               (allow subj .trace.fs (dir (open read)))))
        (allow subj .trace.fs (file (create write open)))
 )
 

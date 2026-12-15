@@ -1,4 +1,4 @@
-;; Copyright (c) 2023 Qualcomm Innovation Center, Inc.All rights reserved.
+;; Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 ;; SPDX-License-Identifier: BSD-3-Clause-Clear
 
 (in .sys
@@ -147,6 +147,11 @@
 
         ;; Need for busybox read, open, execute
            (call .shell.execute_execfile_files (subj))
+
+        ;; Need to read /etc/passwd (nameservice.miscfile)
+           (booleanif user_debug
+               (true
+                   (allow subj .nameservice.miscfile (file (getattr ioctl lock open read)))))
 
 
         ;; Need for connecto of unix_stream_socket
